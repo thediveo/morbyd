@@ -65,3 +65,143 @@ func WithoutNormalization() Opt {
 		return nil
 	}
 }
+
+// WithConsistency configures loading of a compose project to check
+// consistency between its resources. Please note that this is the default.
+func WithConsistency() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithConsistency(true))
+		return nil
+	}
+}
+
+// WithoutConsistency configures loading of a compose project without
+// checking consistency between its resources.
+func WithoutConsistency() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithConsistency(false))
+		return nil
+	}
+}
+
+// WithResolvedPaths configures loading of a compose project to resolve
+// relative paths. Please note that this is the default in Docker Compose.
+func WithResolvedPaths() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithResolvedPaths(true))
+		return nil
+	}
+}
+
+// WithoutResolvedPaths configures loading of a compose project without
+// resolving relative paths.
+func WithoutResolvedPaths() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithResolvedPaths(false))
+		return nil
+	}
+}
+
+// WithOsEnv configures loading of a compose project to use the process
+// environment for variable interpolation.
+func WithOsEnv() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithOsEnv)
+		return nil
+	}
+}
+
+// WithDotEnv configures loading of a compose project to use the default
+// .env file for variable interpolation.
+func WithDotEnv() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithDotEnv)
+		return nil
+	}
+}
+
+// WithEnv configures additional environment variables for variable
+// interpolation.
+func WithEnv(env ...string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithEnv(env))
+		return nil
+	}
+}
+
+// WithEnvFiles configures additional environment files for variable
+// interpolation.
+func WithEnvFiles(paths ...string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithEnvFiles(paths...))
+		return nil
+	}
+}
+
+// WithProfiles configures the profiles to activate.
+func WithProfiles(profiles ...string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithProfiles(profiles))
+		return nil
+	}
+}
+
+// WithDefaultProfiles configures the default profiles to activate.
+func WithDefaultProfiles(profiles ...string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithDefaultProfiles(profiles...))
+		return nil
+	}
+}
+
+// WithSelectedServices configures loading of a compose project to include
+// only the specified services and their dependencies.
+func WithSelectedServices(services ...string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithSelectedServices(services...))
+		return nil
+	}
+}
+
+// WithProjectName configures the project name.
+func WithProjectName(name string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithName(name))
+		return nil
+	}
+}
+
+// WithWorkingDirectory configures the project working directory.
+func WithWorkingDirectory(dir string) Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithWorkingDirectory(dir))
+		return nil
+	}
+}
+
+// WithoutEnvironmentResolution configures loading of a compose project
+// without resolving service environment variables.
+func WithoutEnvironmentResolution() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithoutEnvironmentResolution)
+		return nil
+	}
+}
+
+// WithoutLabelsResolution configures loading of a compose project without
+// resolving label_file entries into service labels.
+func WithoutLabelsResolution() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithoutLabelsResolution)
+		return nil
+	}
+}
+
+// WithoutUnnecessaryResources configures loading of a compose project to
+// drop resources not referenced by the selected services.
+func WithoutUnnecessaryResources() Opt {
+	return func(o *Options) error {
+		o.ProjectLoadOpts.ProjectOptionsFns = append(o.ProjectLoadOpts.ProjectOptionsFns, cli.WithoutUnnecessaryResources)
+		return nil
+	}
+}
