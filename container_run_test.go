@@ -52,9 +52,7 @@ var _ = Describe("run container", Ordered, func() {
 	BeforeAll(func(ctx context.Context) {
 		sess = Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=container.run")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 	})
 
 	When("failing", func() {
@@ -74,9 +72,7 @@ var _ = Describe("run container", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ImageInspect", "ImagePull")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ImageInspect(Any, Any).Return(client.ImageInspectResult{}, errdefs.ErrNotFound)
@@ -89,9 +85,7 @@ var _ = Describe("run container", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerCreate")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerCreate(Any, Any).Return(client.ContainerCreateResult{}, errors.New("error IJK305I"))
@@ -106,9 +100,7 @@ var _ = Describe("run container", Ordered, func() {
 			sess := Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container-run"),
 				WithMockController(ctrl, "ContainerAttach")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerAttach(Any, Any, Any).Return(client.ContainerAttachResult{}, errors.New("error IJK305I"))
@@ -124,9 +116,7 @@ var _ = Describe("run container", Ordered, func() {
 			sess := Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container-run"),
 				WithMockController(ctrl, "ContainerStart")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerStart(Any, Any, Any).Return(client.ContainerStartResult{}, errors.New("error IJK305I"))
@@ -142,9 +132,7 @@ var _ = Describe("run container", Ordered, func() {
 			sess := Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container-run"),
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, errors.New("error IJK305I"))
@@ -157,9 +145,7 @@ var _ = Describe("run container", Ordered, func() {
 
 			sess := Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container-run-name-contention")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			squattercreator := caller(0, 1)
 			squatter := Successful(sess.Run(ctx, "busybox:latest",
 				run.WithName(contentedName),
@@ -181,9 +167,7 @@ var _ = Describe("run container", Ordered, func() {
 
 			sess := Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container-run-name-contention")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			squatter := Successful(sess.Run(ctx, "busybox:latest",
 				withoutLabel(ContainerRunnerLabelName),
 				run.WithName(contentedName),

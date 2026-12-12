@@ -47,9 +47,7 @@ var _ = Describe("image presence", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ImageInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 			rec.ImageInspect(Any, Any).Return(client.ImageInspectResult{}, errdefs.ErrNotFound)
 			rec.ImageInspect(Any, Any).Return(client.ImageInspectResult{
@@ -64,9 +62,7 @@ var _ = Describe("image presence", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ImageInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 			rec.ImageInspect(Any, Any).Return(client.ImageInspectResult{}, errors.New("error IJK305I"))
 

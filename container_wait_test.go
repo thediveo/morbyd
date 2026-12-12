@@ -37,7 +37,7 @@ var _ = Describe("waiting for a container to terminate", Ordered, func() {
 
 	It("doesn't wait endless for failed container", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx, session.WithAutoCleaning("test.morbid=container.wait")))
-		DeferCleanup(func(ctx context.Context) { sess.Close(ctx) })
+		DeferCleanup(sess.Close)
 
 		By("creating a crashed container")
 		cntr := Successful(sess.Run(ctx,

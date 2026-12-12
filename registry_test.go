@@ -118,9 +118,7 @@ var _ = Describe("given a (local) registry", Ordered, Serial, func() {
 
 	It("pushes an image, needing auth", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 
 		By("pulling the canary image into the local Docker, if not already available")
 		// normal PullImage will always first check instead of skipping
@@ -146,9 +144,7 @@ var _ = Describe("given a (local) registry", Ordered, Serial, func() {
 
 	It("pulls an image without auth", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		By("ensuring the image isn't available locally (anymore)")
 		Expect(sess.RemoveImage(ctx, localCanaryImage)).Error().NotTo(HaveOccurred())
 		By("pulling the image")

@@ -42,9 +42,7 @@ var _ = Describe("containers", Ordered, func() {
 	BeforeAll(func(ctx context.Context) {
 		sess = Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=container")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 	})
 
 	It("waits for a container to finish", func(ctx context.Context) {
@@ -122,9 +120,7 @@ var _ = Describe("containers", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ContainerInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, errors.New("error IJK305I"))
@@ -137,9 +133,7 @@ var _ = Describe("containers", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ContainerWait")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		errch := make(chan error, 1)

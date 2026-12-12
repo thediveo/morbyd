@@ -91,22 +91,14 @@ var _ = Describe("build image", Ordered, func() {
 
 		var sess *Session
 
-		BeforeAll(func(ctx context.Context) {
-			sess = Successful(NewSession(ctx,
-				session.WithAutoCleaning("test.morbyd=image.build")))
-			DeferCleanup(func(ctx context.Context) {
-				// not strictly necessary as we're doing it anyway after each
-				// individual test in order to check for leaked go routines.
-				sess.Close(ctx)
-			})
-		})
-
 		BeforeEach(func(ctx context.Context) {
 			goodgos := Goroutines()
 			goodfds := Filedescriptors()
+			sess = Successful(NewSession(ctx,
+				session.WithAutoCleaning("test.morbyd=image.build")))
 			DeferCleanup(func() {
 				sess.Close(ctx)
-				Eventually(Goroutines).Within(2 * time.Second).ProbeEvery(250 * time.Millisecond).
+				Eventually(Goroutines).Within(2 * time.Second).ProbeEvery(100 * time.Millisecond).
 					ShouldNot(HaveLeaked(goodgos))
 				Expect(Filedescriptors()).ShouldNot(HaveLeakedFds(goodfds))
 			})
@@ -237,9 +229,7 @@ var _ = Describe("build image", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ImageBuild")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rc := io.NopCloser(strings.NewReader(`

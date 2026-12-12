@@ -50,9 +50,7 @@ var _ = Describe("execute command inside container", Ordered, func() {
 		BeforeEach(func(ctx context.Context) {
 			sess = Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=container.exec")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 		})
 
 		It("rejects failing options", func(ctx context.Context) {
@@ -161,9 +159,7 @@ var _ = Describe("execute command inside container", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect", "ExecCreate")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, nil)
@@ -180,9 +176,7 @@ var _ = Describe("execute command inside container", Ordered, func() {
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl,
 					"ContainerInspect", "ExecCreate", "ExecAttach")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, nil)

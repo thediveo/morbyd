@@ -35,7 +35,7 @@ var _ = Describe("published container ports", Ordered, func() {
 	It("publishes container ports and talks to them", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=container.port")))
-		DeferCleanup(func(ctx context.Context) { sess.Close(ctx) })
+		DeferCleanup(sess.Close)
 
 		By("spinning up an http serving busybox with published ports")
 		cntr := Successful(sess.Run(ctx,
@@ -83,7 +83,7 @@ var _ = Describe("published container ports", Ordered, func() {
 	It("publishes ports on an IPv6 custom Docker network", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=container.portv6")))
-		DeferCleanup(func(ctx context.Context) { sess.Close(ctx) })
+		DeferCleanup(sess.Close)
 
 		v6net, err := sess.CreateNetwork(ctx, "morbyd-v6notwork",
 			net.WithIPv6())

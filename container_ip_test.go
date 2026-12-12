@@ -42,9 +42,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 	It("returns a container's IP that we can talk to", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=container.ip")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		if sess.IsDockerDesktop(ctx) {
 			Skip("not on Docker Desktop")
 		}
@@ -77,9 +75,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		// These should be network IDs as opposed to names, but since these are
@@ -114,9 +110,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		// These should be network IDs as opposed to names, but since these are
@@ -145,9 +139,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		// These should be network IDs as opposed to names, but since these are
@@ -190,9 +182,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		// These should be network IDs as opposed to names, but since these are
@@ -224,9 +214,7 @@ var _ = Describe("getting container IPs", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		// These should be network IDs as opposed to names, but since these are

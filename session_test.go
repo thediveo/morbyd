@@ -67,18 +67,14 @@ var _ = Describe("test sessions", func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl)))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 
 			var buff safe.Buffer
 			cntr := Successful(sess.Run(ctx, "busybox",
 				run.WithCommand("/bin/sh", "-c", "trap 'exit 1' TERM; echo \"OK\"; while true; do sleep 1; done"),
 				run.WithAutoRemove(),
 				run.WithCombinedOutput(io.MultiWriter(&buff, timestamper.New(GinkgoWriter)))))
-			DeferCleanup(func(ctx context.Context) {
-				cntr.Kill(ctx)
-			})
+			DeferCleanup(cntr.Kill)
 			Eventually(buff.String).Within(5 * time.Second).ProbeEvery(100 * time.Millisecond).
 				Should(ContainSubstring("OK"))
 			sess.AutoClean(ctx)
@@ -90,9 +86,7 @@ var _ = Describe("test sessions", func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "NetworkList")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.NetworkList(Any, Any).
@@ -104,9 +98,7 @@ var _ = Describe("test sessions", func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "NetworkList", "NetworkRemove")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.NetworkList(Any, Any).
@@ -134,9 +126,7 @@ var _ = Describe("test sessions", func() {
 		BeforeEach(func(ctx context.Context) {
 			sess = Successful(NewSession(ctx,
 				session.WithAutoCleaning("test.morbyd=session")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 		})
 
 		When("looking up containers", func() {
@@ -187,9 +177,7 @@ var _ = Describe("test sessions", func() {
 					}
 					sess := Successful(NewSession(ctx,
 						session.WithDockerOpts(client.WithHost("unix:///proc/1/root/run/outer-docker.sock"))))
-					DeferCleanup(func(ctx context.Context) {
-						sess.Close(ctx)
-					})
+					DeferCleanup(sess.Close)
 					cntr := Successful(sess.MyContainer(ctx))
 					Expect(cntr).NotTo(BeNil())
 				})
@@ -223,9 +211,7 @@ var _ = Describe("test sessions", func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ServerVersion")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ServerVersion(Any, Any).Return(client.ServerVersionResult{
@@ -233,6 +219,15 @@ var _ = Describe("test sessions", func() {
 		}, nil)
 
 		Expect(sess.IsDockerDesktop(ctx)).To(BeTrue())
+	})
+
+	It("calls a session close handler", func(ctx context.Context) {
+		count := 0
+		sess := Successful(NewSession(ctx))
+		DeferCleanup(sess.Close)
+		sess.AddCloseHandler(SessionCloseHandlerFunc(func(s *Session) { count++ }))
+		sess.Close(ctx)
+		Expect(count).To(Equal(1))
 	})
 
 })

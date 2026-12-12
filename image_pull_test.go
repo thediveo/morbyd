@@ -48,9 +48,7 @@ var _ = Describe("pulling images", func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ImagePull")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rc := io.NopCloser(strings.NewReader(`
@@ -67,9 +65,7 @@ var _ = Describe("pulling images", func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ImagePull")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 		rec.ImagePull(Any, Any, Any).Return(nil, errors.New("error IJK305I"))
 
@@ -80,9 +76,7 @@ var _ = Describe("pulling images", func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ImagePull")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 		rc := io.NopCloser(strings.NewReader(`
 {"errorDetail":{"code":666,"message":"error IJK305I"}}

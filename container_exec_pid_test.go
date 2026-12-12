@@ -40,9 +40,7 @@ var _ = Describe("PIDs of commands executing inside containers", Ordered, func()
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ExecInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ExecInspect(Any, Any, Any).Return(client.ExecInspectResult{}, errors.New("error IJK305I"))
@@ -59,9 +57,7 @@ var _ = Describe("PIDs of commands executing inside containers", Ordered, func()
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ExecInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ExecInspect(Any, Any, Any).Return(client.ExecInspectResult{}, nil)

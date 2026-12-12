@@ -46,9 +46,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, nil)
@@ -66,9 +64,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{
@@ -95,9 +91,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{
@@ -115,9 +109,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			rec.ContainerInspect(Any, Any, Any).Return(client.ContainerInspectResult{}, errors.New("error IJK305I"))
@@ -130,9 +122,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 			ctrl := mock.NewController(GinkgoT())
 			sess := Successful(NewSession(ctx,
 				WithMockController(ctrl, "ContainerInspect")))
-			DeferCleanup(func(ctx context.Context) {
-				sess.Close(ctx)
-			})
+			DeferCleanup(sess.Close)
 			rec := sess.Client().(*MockClient).EXPECT()
 
 			// Ignore the cancelled context so we can get to the short nap attack.
@@ -150,7 +140,7 @@ var _ = Describe("getting container PIDs", Ordered, func() {
 
 		It("doesn't wait endless for PID of failed container", func(ctx context.Context) {
 			sess := Successful(NewSession(ctx, session.WithAutoCleaning("test.morbid=container.pid")))
-			DeferCleanup(func(ctx context.Context) { sess.Close(ctx) })
+			DeferCleanup(sess.Close)
 
 			By("creating a crashed container")
 			cntr := Successful(sess.Run(ctx,

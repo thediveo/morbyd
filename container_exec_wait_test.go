@@ -38,9 +38,7 @@ var _ = Describe("waiting for commands executing inside containers", Ordered, fu
 
 	It("reports cancelled contexts", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
@@ -56,9 +54,7 @@ var _ = Describe("waiting for commands executing inside containers", Ordered, fu
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ExecInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ExecInspect(Any, Any, Any).Return(client.ExecInspectResult{}, errors.New("error IJK305I"))
@@ -77,9 +73,7 @@ var _ = Describe("waiting for commands executing inside containers", Ordered, fu
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "ExecInspect")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.ExecInspect(Any, Any, Any).Return(client.ExecInspectResult{

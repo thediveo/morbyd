@@ -48,9 +48,7 @@ var _ = Describe("creating custom networks", Ordered, func() {
 	It("rejects invalid options", func(ctx context.Context) {
 		sess := Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=network.create.invopt")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		Expect(sess.CreateNetwork(ctx, "foobar",
 			net.WithLabel(""))).Error().To(HaveOccurred())
 	})
@@ -60,9 +58,7 @@ var _ = Describe("creating custom networks", Ordered, func() {
 
 		sess := Successful(NewSession(ctx,
 			session.WithAutoCleaning("test.morbyd=network.create.customnet")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		nw := Successful(sess.CreateNetwork(ctx, name,
 			net.WithInternal(),
 			bridge.WithBridgeName("brrr"),
@@ -90,9 +86,7 @@ var _ = Describe("creating custom networks", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkCreate")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.NetworkCreate(Any, Any, Any).Return(client.NetworkCreateResult{}, errors.New("error IJK305I"))
@@ -105,9 +99,7 @@ var _ = Describe("creating custom networks", Ordered, func() {
 		ctrl := mock.NewController(GinkgoT())
 		sess := Successful(NewSession(ctx,
 			WithMockController(ctrl, "NetworkCreate", "NetworkInspect", "NetworkRemove")))
-		DeferCleanup(func(ctx context.Context) {
-			sess.Close(ctx)
-		})
+		DeferCleanup(sess.Close)
 		rec := sess.Client().(*MockClient).EXPECT()
 
 		rec.NetworkCreate(Any, Any, Any).Return(client.NetworkCreateResult{

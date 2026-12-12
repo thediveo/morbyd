@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"github.com/containerd/errdefs"
 	"github.com/moby/moby/client"
@@ -31,9 +32,27 @@ import (
 // configuration options that are inherited to newly created images, containers,
 // and networks.
 type Session struct {
-	opts session.Options
-	moby moby.Client
+	opts          session.Options
+	moby          moby.Client
+	closeOnce     sync.Once
+	closeHandlers []SessionCloseHandler
 }
+
+// SessionCloseHandler receives notification when a Session is being closed.
+// [SessionCloseHandler.Closing] is called before the session starts
+// auto-cleaning and finally closes the session of the Docker API client.
+type SessionCloseHandler interface {
+	Closing(*Session)
+}
+
+// SessionCloseHandlerFunc adapts a function to be used as a
+// SessionCloseHandlerFunc.
+type SessionCloseHandlerFunc func(*Session)
+
+var _ SessionCloseHandler = (SessionCloseHandlerFunc)(nil)
+
+// Closing calls f with the session.
+func (f SessionCloseHandlerFunc) Closing(s *Session) { f(s) }
 
 // NewSession creates a new Docker client and test session, returning a Session
 // object on success, or an error otherwise.
@@ -74,8 +93,13 @@ func (s *Session) Client() moby.Client { return s.moby }
 // Close removes left-over containers and networks if auto-cleaning has been
 // enabled, and then closes idle HTTP connections to the Docker daemon.
 func (s *Session) Close(ctx context.Context) {
-	s.AutoClean(ctx)
-	s.moby.Close() //nolint:errcheck // any error is irrelevant at this point
+	s.closeOnce.Do(func() {
+		for _, h := range s.closeHandlers {
+			h.Closing(s)
+		}
+		s.AutoClean(ctx)
+		_ = s.moby.Close()
+	})
 }
 
 // AutoClean forcefully removes all left-over containers and networks that are
@@ -223,4 +247,10 @@ func (s *Session) IsDockerDesktop(ctx context.Context) bool {
 		return false
 	}
 	return strings.Contains(info.Platform.Name, "Desktop")
+}
+
+// AddCloseHandler arranges for the handler h to be called immediately before
+// the session is closed.
+func (s *Session) AddCloseHandler(h SessionCloseHandler) {
+	s.closeHandlers = append(s.closeHandlers, h)
 }
