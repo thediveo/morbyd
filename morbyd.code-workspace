@@ -5,9 +5,9 @@
 		}
 	],
 	"settings": {
-		"go.lintTool": "golangci-lint-v2",
+		"go.lintTool": "golangci-lint",
 		"go.alternateTools": {
-			"customFormatter": "golangci-lint-v2"
+			"customFormatter": "golangci-lint"
 		},
 		"go.formatTool": "custom",
 		"go.formatFlags": [
@@ -18,9 +18,6 @@
 		"go.testFlags": [
 			"-v",
 			"-race",
-			"--",
-			"-ginkgo.v",
-			"-ginkgo.no-color"
 		],
 		"gopls": {
 			"ui.semanticTokens": true,
@@ -34,14 +31,6 @@
 		"markdown.styles": [
 			"./.vscode/markdown-preview.css"
 		],
-		"statsBar.memoUsage.format": "$(chip) ${used}/${total} ${unit}, ${percent}%",
-		"statsBar.location": "Right",
-	},
-	"extensions": {
-		"recommendations": [
-			"ms-vscode.live-server",
-			"njzy.stats-bar"
-		]
 	},
 	"launch": {
 		"version": "0.2.0",
