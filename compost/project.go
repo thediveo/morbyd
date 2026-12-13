@@ -24,6 +24,7 @@ import (
 
 	"github.com/compose-spec/compose-go/v2/types"
 	"github.com/docker/cli/cli/command"
+	"github.com/docker/cli/cli/flags"
 	"github.com/docker/compose/v5/pkg/api"
 	"github.com/docker/compose/v5/pkg/compose"
 	"github.com/moby/moby/client"
@@ -39,10 +40,12 @@ type Project struct {
 	closeOnce sync.Once
 }
 
+// LoadAndValidate loads and validates a composer project, returning a *Project
+// if successful.
 func LoadAndValidate(ctx context.Context, session *morbyd.Session, opts ...project.Opt) (*Project, error) {
-	var o project.Options
+	var po project.Options
 	for _, opt := range opts {
-		if err := opt(&o); err != nil {
+		if err := opt(&po); err != nil {
 			return nil, err
 		}
 	}
@@ -50,6 +53,9 @@ func LoadAndValidate(ctx context.Context, session *morbyd.Session, opts ...proje
 	// such as building, creating and starting projects the compose SDK requires
 	// a full-featured moby/Docker API client. Morbyd's focused-functionality
 	// client isn't enough and we don't want to add bloat to the mock.
+	if session == nil {
+		return nil, errors.New("nil session")
+	}
 	apiClient, ok := session.Client().(client.APIClient)
 	if !ok {
 		return nil, errors.New("session must be created with a full-featured Moby SDK client.APIClient")
@@ -60,19 +66,29 @@ func LoadAndValidate(ctx context.Context, session *morbyd.Session, opts ...proje
 		command.WithAPIClient(&nonClosingAPIClient{apiClient}),
 		// do NOT assign this process' stdin to the Docker CLI!
 		command.WithInputStream(io.NopCloser(strings.NewReader(""))),
+		command.WithOutputStream(po.Out),
+		command.WithErrorStream(po.Out),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("cannot create Docker CLI for session, reason: %w", err)
+	}
+	if err := dockercli.Initialize(&flags.ClientOptions{}); err != nil {
+		// DO NOT ask for dockercli.Client() here as this will kill us,
+		// literally.
+		return nil, fmt.Errorf("cannot initialize Docker CLI: %w", err)
 	}
 	// Now we can finally get the compose SDK API, to be used with our Docker
 	// CLI.
 	composter, err := compose.NewComposeService(dockercli)
 	if err != nil {
+		// as of compose v5.6.0 only options can trigger errors, but since we
+		// don't have any options this cannot fail and thus we cannot cover this
+		// in a test spec.
 		_ = dockercli.Client().Close() // this IS a no-op, since we borrowed the Docker API client.
 		return nil, fmt.Errorf("cannot create compose service, reason: %w", err)
 	}
 	// And finally, finally, load and validate the compose project...
-	project, err := composter.LoadProject(ctx, o.ProjectLoadOpts)
+	project, err := composter.LoadProject(ctx, po.ProjectLoadOpts)
 	if err != nil {
 		_ = dockercli.Client().Close() // this IS a no-op, since we borrowed the Docker API client.
 		return nil, fmt.Errorf("cannot load project, reason: %w", err)
@@ -103,6 +119,10 @@ func (p *Project) handleSessionClose(s *morbyd.Session) {
 	// TODO:
 }
 
+// nonClosingAPIClient might be slight overengineering but absolutely ensures
+// that the borrowed Docker API client is never closed.
 type nonClosingAPIClient struct{ client.APIClient }
 
+// Close does not close. pipe() is not a pipe. Magritte is not a flower (okay,
+// that pun only works in some languages).
 func (c nonClosingAPIClient) Close() error { return nil }

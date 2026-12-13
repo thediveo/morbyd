@@ -15,6 +15,8 @@
 package project
 
 import (
+	"io"
+
 	"github.com/compose-spec/compose-go/v2/cli"
 	"github.com/docker/compose/v5/pkg/api"
 )
@@ -25,7 +27,17 @@ type Opt func(*Options) error
 // Options stores the configuration options when loading and validating compose
 // projects.
 type Options struct {
+	Out             io.Writer
 	ProjectLoadOpts api.ProjectLoadOptions
+}
+
+// WithOutput set the writer to which the output of the load and validation
+// process is sent to.
+func WithOutput(w io.Writer) Opt {
+	return func(o *Options) error {
+		o.Out = w
+		return nil
+	}
 }
 
 // WithProjectName configures the project name. Default empty name is to infer

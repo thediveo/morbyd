@@ -16,8 +16,6 @@ package project
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 
@@ -29,17 +27,9 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-var _ = Describe("Project Options", func() {
+var _ = Describe("compose project options", func() {
 	loadProject := func(opts Options) loader.Options {
-		configPath := filepath.Join(GinkgoT().TempDir(), "compose.yaml")
-		Expect(os.WriteFile(configPath, []byte(`
-services:
-  app:
-    image: alpine
-`), 0600)).To(Succeed())
-
 		var loaderOpts loader.Options
-
 		fns := append(
 			slices.Clone(opts.ProjectLoadOpts.ProjectOptionsFns),
 			cli.WithLoadOptions(func(o *loader.Options) {
@@ -47,7 +37,7 @@ services:
 			}),
 		)
 
-		projectOpts, err := cli.NewProjectOptions([]string{configPath}, fns...)
+		projectOpts, err := cli.NewProjectOptions([]string{"./testdata/compostproject/compose.yaml"}, fns...)
 		Expect(err).NotTo(HaveOccurred())
 
 		_, err = projectOpts.LoadProject(context.Background())
